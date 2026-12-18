@@ -15,8 +15,16 @@ export function AboutView() {
   return (
     <div className="flex flex-col gap-2.5 pb-2">
       <div className="relative overflow-hidden rounded-[18px] bg-fill-1">
-        <div aria-hidden className="absolute -top-24 -right-16 size-56 rounded-full bg-accent/20 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-24 -left-20 size-52 rounded-full bg-label/[0.04] blur-3xl" />
+        <div
+          aria-hidden
+          className="absolute -top-24 -right-16 size-56 rounded-full"
+          style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 24%, transparent), transparent)" }}
+        />
+        <div
+          aria-hidden
+          className="absolute -bottom-24 -left-20 size-52 rounded-full"
+          style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--color-label) 6%, transparent), transparent)" }}
+        />
         <div className="relative flex flex-col items-center px-6 py-7 text-center">
           <div className="absolute top-4 right-4 rounded-full bg-fill-2 px-2.5 py-1 text-[10px] font-medium tabular text-label-3">
             {version}

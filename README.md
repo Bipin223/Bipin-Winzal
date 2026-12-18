@@ -16,19 +16,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bipin223/WinZal/releases/latest"><img src="https://img.shields.io/github/v/release/Bipin223/WinZal?style=flat-square&label=release&color=111" alt="Latest release" /></a>
+  <a href="https://github.com/Bipin223/Bipin-Winzal/releases/latest"><img src="https://img.shields.io/github/v/release/Bipin223/Bipin-Winzal?style=flat-square&label=release&color=111" alt="Latest release" /></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-111?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 and 11" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-111?style=flat-square" alt="GPL-3.0" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bipin223/WinZal/releases/latest"><b>Download</b></a>
+  <a href="https://github.com/Bipin223/Bipin-Winzal/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp;
   <a href="#features"><b>Features</b></a>
   &nbsp;·&nbsp;
   <a href="#install"><b>Install</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/Bipin223/WinZal/issues/new"><b>Suggest an idea</b></a>
+  <a href="https://github.com/Bipin223/Bipin-Winzal/issues/new"><b>Suggest an idea</b></a>
 </p>
 
 <p align="center">
@@ -122,7 +122,7 @@ It is a native **Windows 10 / 11 x64** app built with Tauri and WebView2. No Ele
 
 ## Install
 
-1. Download the latest **WinZal_x.y.z_x64-setup.exe** from the [latest release](https://github.com/Bipin223/WinZal/releases/latest).
+1. Download the latest **WinZal_x.y.z_x64-setup.exe** from the [latest release](https://github.com/Bipin223/Bipin-Winzal/releases/latest).
 2. Run it. It installs for your user only; Node, Rust or administrator rights are not needed.
 3. WinZal starts with Windows. The notch appears at the top of the screen and the tray icon keeps it reachable.
 
@@ -213,7 +213,7 @@ npx tauri build --bundles nsis
 1. Bump the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, and add an entry to `src/changelog.json`.
 2. Build with `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` set. Tauri produces the installer and its `.sig`.
 3. Publish a GitHub release with the installer, the `.sig` and a `latest.json` for `windows-x86_64`.
-4. The update endpoint is `https://github.com/Bipin223/WinZal/releases/latest/download/latest.json`; it always points at the newest release.
+4. The update endpoint is `https://github.com/Bipin223/Bipin-Winzal/releases/latest/download/latest.json`; it always points at the newest release.
 
 The updater private key is not in this repository. Keep it somewhere safe: losing it means no more signed updates for existing installs.
 

@@ -68,9 +68,9 @@ export function PinEntry(props: {
   return (
     <motion.div
       className={`flex h-full flex-col items-center justify-center text-center ${props.compact ? "gap-2 py-3" : "gap-2.5 pb-2"}`}
-      initial={{ opacity: 0, filter: "blur(4px)", scale: 0.98 }}
-      animate={{ opacity: 1, filter: "blur(0px)", scale: 1, transition: content.enter }}
-      exit={{ opacity: 0, filter: "blur(4px)", scale: 0.98, transition: content.exit }}
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1, transition: content.enter }}
+      exit={{ opacity: 0, scale: 0.98, transition: content.exit }}
       onPointerDown={(e) => {
         if (!(e.target instanceof HTMLButtonElement)) {
           e.preventDefault();

@@ -176,8 +176,8 @@ export function CardButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`pressable flex size-7 items-center justify-center rounded-full border border-white/10 backdrop-blur-md transition-[background-color,color,opacity,transform,border-color] duration-200 ease-out hover:scale-105 hover:border-white/25 ${
-        active ? "bg-white text-black" : "bg-black/35 text-white hover:bg-black/55"
+      className={`pressable flex size-7 items-center justify-center rounded-full border border-white/10 transition-[background-color,color,opacity,transform,border-color] duration-200 ease-out hover:scale-105 hover:border-white/25 ${
+        active ? "bg-white text-black" : "bg-black/55 text-white hover:bg-black/75"
       } ${className}`}
     >
       <span className="relative flex size-full items-center justify-center rounded-full">

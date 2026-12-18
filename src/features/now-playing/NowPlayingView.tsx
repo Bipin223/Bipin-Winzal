@@ -29,7 +29,8 @@ export const ARTWORK_LAYOUT_ID = "now-playing-artwork";
 export function NowPlayingView() {
   const np = useNowPlaying();
   const appearance = settings.use().appearance;
-  const mix = useMixer();
+  // Mounted on the hover-open frame: defer the mixer poll past the open spring.
+  const mix = useMixer(700);
   const [mixerOpen, setMixerOpen] = useState(false);
   const outHoldTimer = useRef<number | null>(null);
   const outHeld = useRef(false);
@@ -53,7 +54,10 @@ export function NowPlayingView() {
         : SpeakerHigh;
 
   useEffect(() => {
-    void loadOutputs();
+    // Same as the mixer: the open spring owns the first frames. The output list
+    // is only needed once the panel is settled (or the user opens the flyout).
+    const id = window.setTimeout(() => void loadOutputs(), 700);
+    return () => window.clearTimeout(id);
   }, []);
 
   // The mixer grows the notch to fit app rows plus the system row and the
@@ -84,9 +88,9 @@ export function NowPlayingView() {
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={`${np.appId}\u0000${np.title}\u0000${np.artist}`}
-                  initial={{ opacity: 0, filter: "blur(4px)" }}
-                  animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-                  exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: content.enter }}
+                  exit={{ opacity: 0, transition: content.exit }}
                 >
                   <div className="truncate text-title">{np.title}</div>
                   <div className="truncate text-body text-label-2">{np.artist}</div>
@@ -232,8 +236,8 @@ function Artwork({ np }: { np: NowPlaying }) {
               alt=""
               draggable={false}
               className="absolute inset-0 size-full rounded-[12px] object-cover"
-              initial={{ opacity: 0, filter: "blur(4px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)", transition: artworkSwap.enter }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: artworkSwap.enter }}
               exit={{ opacity: 0, transition: artworkSwap.exit }}
             />
           ) : (
@@ -364,9 +368,9 @@ function Controls({ playing }: { playing: boolean }) {
           <motion.span
             key={playing ? "pause" : "play"}
             className="flex"
-            initial={{ opacity: 0, transform: "scale(0.6)", filter: "blur(3px)" }}
-            animate={{ opacity: 1, transform: "scale(1)", filter: "blur(0px)" }}
-            exit={{ opacity: 0, transform: "scale(0.6)", filter: "blur(3px)" }}
+            initial={{ opacity: 0, transform: "scale(0.6)" }}
+            animate={{ opacity: 1, transform: "scale(1)" }}
+            exit={{ opacity: 0, transform: "scale(0.6)" }}
             transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
           >
             {playing ? <MediaPauseIcon size={24} /> : <MediaPlayIcon size={24} />}

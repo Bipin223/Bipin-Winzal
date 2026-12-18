@@ -61,7 +61,7 @@ export function WeatherView() {
             <Skeleton className="h-20 w-full" />
           </motion.div>
         ) : (
-          <motion.div key="data" className="flex h-full flex-col justify-between" initial={{ opacity: 0, filter: "blur(4px)" }} animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}>
+          <motion.div key="data" className="flex h-full flex-col justify-between" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: content.enter }}>
             <Current data={data} name={place.name} auto={!!place.auto} hidden={presenting} onChangePlace={() => setSearching(true)} />
             <div className="grid grid-cols-7 gap-1">
               {data.daily.map((d, i) => {

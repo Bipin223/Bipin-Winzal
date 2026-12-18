@@ -209,7 +209,7 @@ export function ClipboardView() {
               {/* N1 · Frosted glass corner pill: capture order, 1 = first taken. */}
               <span
                 aria-label={`Item ${item.id}`}
-                className="pointer-events-none tabular absolute top-1.5 left-1.5 z-[8] flex h-[20px] min-w-[20px] items-center justify-center rounded-full border border-white/20 bg-black/70 px-1.5 text-[10.5px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.45)] backdrop-blur-md transition-opacity duration-150 group-hover:opacity-0"
+                className="pointer-events-none tabular absolute top-1.5 left-1.5 z-[8] flex h-[20px] min-w-[20px] items-center justify-center rounded-full border border-white/20 bg-black/70 px-1.5 text-[10.5px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-opacity duration-150 group-hover:opacity-0"
               >
                 {item.id}
               </span>
@@ -341,7 +341,7 @@ function Card(props: { item: ClipItem; now: number; hidden: boolean; copied: boo
       <AnimatePresence>
         {copied && (
           <motion.div
-            className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/55 text-footnote font-medium text-white backdrop-blur-md"
+            className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/55 text-footnote font-medium text-white"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

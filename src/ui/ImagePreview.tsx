@@ -18,9 +18,9 @@ export function ImagePreviewPane({ preview, onCopy, onClose }: { preview: Loaded
   return (
     <motion.div
       className="flex min-h-0 flex-1 flex-col items-center gap-1.5 px-4 pt-2.5"
-      initial={{ opacity: 0, filter: "blur(6px)", transform: "translateY(-6px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)", transform: "translateY(0px)", transition: { ...content.enter, delay: 0.08 } }}
-      exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+      initial={{ opacity: 0, transform: "translateY(-6px)" }}
+      animate={{ opacity: 1, transform: "translateY(0px)", transition: { ...content.enter, delay: 0.08 } }}
+      exit={{ opacity: 0, transition: content.exit }}
     >
       <div className="relative" style={{ width: preview.w, height: preview.h }}>
         <AnimatePresence initial={false}>
@@ -30,16 +30,16 @@ export function ImagePreviewPane({ preview, onCopy, onClose }: { preview: Loaded
             alt=""
             draggable={false}
             className="absolute inset-0 size-full rounded-[12px] object-contain"
-            initial={{ opacity: 0, filter: "blur(4px)" }}
-            animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-            exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: content.enter }}
+            exit={{ opacity: 0, transition: content.exit }}
           />
         </AnimatePresence>
         {/* Frosted dark glass pill, INSIDE the photo at its top-right corner.
             It is a child of the pane, so it fades out with the same exit
             animation as the preview itself. */}
         <motion.div
-          className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-full border border-white/15 bg-black/65 p-1 shadow-[0_4px_14px_rgba(0,0,0,0.45)] backdrop-blur-md"
+          className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-full border border-white/15 bg-black/80 p-1 shadow-[0_4px_14px_rgba(0,0,0,0.45)]"
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1, transition: { ...content.enter, delay: 0.1 } }}
           exit={{ opacity: 0, scale: 0.94, transition: content.exit }}

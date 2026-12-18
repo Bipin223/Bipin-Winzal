@@ -178,8 +178,8 @@ function Header() {
             <motion.div
               key="w"
               className="flex items-center gap-1.5"
-              initial={{ opacity: 0, filter: "blur(4px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: content.enter }}
             >
               <weather.icon
                 size={22}
@@ -253,9 +253,9 @@ function Activity() {
             key={item.key}
             onClick={() => navigate(item.tab)}
             className="pressable pressable-wide pressable-fill absolute inset-0 flex items-center gap-2.5 px-2.5 text-left"
-            initial={{ opacity: 0, filter: "blur(4px)" }}
-            animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-            exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: content.enter }}
+            exit={{ opacity: 0, transition: content.exit }}
           >
             <span className="flex size-7 shrink-0 items-center justify-center">{item.icon}</span>
             {item.key === "media" && np ? (

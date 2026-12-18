@@ -19,9 +19,9 @@ export function LiveDiscord({ call }: { call: DiscordCall }) {
   return (
     <motion.div
       className="absolute inset-0 flex items-center gap-2 px-[9px]"
-      initial={{ opacity: 0, filter: "blur(4px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-      exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: content.enter }}
+      exit={{ opacity: 0, transition: content.exit }}
     >
       <LiveEdge side="left">
         <GuildIcon call={call} size={20} />

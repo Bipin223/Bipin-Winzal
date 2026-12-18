@@ -336,6 +336,14 @@ function SpotlightText({
   const words = segments ? segments.map((word) => word.text) : text.split(/\s+/).filter(Boolean);
   const refs = useRef<(HTMLSpanElement | null)[]>([]);
   const spot = useRef<HTMLElement>(null);
+  const lastActive = useRef(-2);
+  const lastTransform = useRef("");
+  const line = useRef(text);
+  if (line.current !== text) {
+    line.current = text;
+    lastActive.current = -2;
+    lastTransform.current = "";
+  }
   const timing = useRef({ start, end });
   timing.current = { start, end };
 
@@ -355,12 +363,16 @@ function SpotlightText({
     const from = active >= 0 ? froms[active] : 0;
     const to = active >= 0 ? (froms[active + 1] ?? 1) : 1;
     const activeP = active >= 0 ? Math.min(1, Math.max(0, (progress - from) / Math.max(0.0001, to - from))) : 0;
-    words.forEach((_, i) => {
-      const el = refs.current[i];
-      if (!el) return;
-      el.classList.toggle("dim", i !== active);
-      el.classList.toggle("focus", i === active);
-    });
+    // Class churn belongs to word changes, not to every frame.
+    if (active !== lastActive.current) {
+      lastActive.current = active;
+      words.forEach((_, i) => {
+        const el = refs.current[i];
+        if (!el) return;
+        el.classList.toggle("dim", i !== active);
+        el.classList.toggle("focus", i === active);
+      });
+    }
     const el = active >= 0 ? refs.current[active] : null;
     if (!el || !spot.current) return;
     const centre = el.offsetLeft + el.offsetWidth / 2;
@@ -368,7 +380,11 @@ function SpotlightText({
     const nextCentre = next ? next.offsetLeft + next.offsetWidth / 2 : centre;
     const eased = activeP * activeP * (3 - 2 * activeP);
     const x = centre + (nextCentre - centre) * eased;
-    spot.current.style.transform = `translate3d(${x.toFixed(2)}px, -50%, 0) translate(-50%, 0)`;
+    const transform = `translate3d(${x.toFixed(2)}px, -50%, 0) translate(-50%, 0)`;
+    if (transform !== lastTransform.current) {
+      lastTransform.current = transform;
+      spot.current.style.transform = transform;
+    }
   });
 
   return (
@@ -412,6 +428,12 @@ function SparkText({
   const refs = useRef<(HTMLSpanElement | null)[]>([]);
   const layer = useRef<HTMLSpanElement>(null);
   const lastActive = useRef(-1);
+  const lastClass = useRef(-2);
+  const line = useRef(text);
+  if (line.current !== text) {
+    line.current = text;
+    lastClass.current = -2;
+  }
   const timing = useRef({ start, end });
   timing.current = { start, end };
 
@@ -428,14 +450,17 @@ function SparkText({
     froms.forEach((from, i) => {
       if (progress >= from) active = i;
     });
-    words.forEach((_, i) => {
-      const el = refs.current[i];
-      if (!el) return;
-      const sung = keepRevealed && i < active;
-      el.classList.toggle("dim", keepRevealed ? i > active : i !== active);
-      el.classList.toggle("revealed", sung);
-      el.classList.toggle("focus", i === active);
-    });
+    if (active !== lastClass.current) {
+      lastClass.current = active;
+      words.forEach((_, i) => {
+        const el = refs.current[i];
+        if (!el) return;
+        const sung = keepRevealed && i < active;
+        el.classList.toggle("dim", keepRevealed ? i > active : i !== active);
+        el.classList.toggle("revealed", sung);
+        el.classList.toggle("focus", i === active);
+      });
+    }
     if (np && !np.isPlaying) {
       lastActive.current = -1;
       return;

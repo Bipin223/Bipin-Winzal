@@ -44,8 +44,8 @@ function FinishedView() {
   return (
     <motion.div
       className="flex h-full flex-col justify-between px-5 pt-1 pb-2"
-      initial={{ opacity: 0, filter: "blur(4px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: content.enter }}
     >
       <div className="flex h-7 items-center gap-2 text-footnote font-semibold" style={{ color: tint }}>
         {ring ? (
@@ -71,9 +71,9 @@ function FinishedView() {
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={ring ? "silence" : "close"}
-            initial={{ opacity: 0, transform: "scale(0.6)", filter: "blur(3px)" }}
-            animate={{ opacity: 1, transform: "scale(1)", filter: "blur(0px)" }}
-            exit={{ opacity: 0, transform: "scale(0.6)", filter: "blur(3px)" }}
+            initial={{ opacity: 0, transform: "scale(0.6)" }}
+            animate={{ opacity: 1, transform: "scale(1)" }}
+            exit={{ opacity: 0, transform: "scale(0.6)" }}
             transition={content.exit}
           >
             {ring ? (
@@ -145,9 +145,9 @@ function SetupView() {
             <motion.div
               key="chips"
               className="absolute top-0 right-0 flex gap-1"
-              initial={{ opacity: 0, filter: "blur(4px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-              exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: content.enter }}
+              exit={{ opacity: 0, transition: content.exit }}
             >
               {chips.map((d) => (
                 <button
@@ -205,9 +205,9 @@ function SetupView() {
               <motion.span
                 key={running ? "pause" : "play"}
                 className="flex"
-                initial={{ opacity: 0, transform: "scale(0.6)", filter: "blur(3px)" }}
-                animate={{ opacity: 1, transform: "scale(1)", filter: "blur(0px)" }}
-                exit={{ opacity: 0, transform: "scale(0.6)", filter: "blur(3px)" }}
+                initial={{ opacity: 0, transform: "scale(0.6)" }}
+                animate={{ opacity: 1, transform: "scale(1)" }}
+                exit={{ opacity: 0, transform: "scale(0.6)" }}
                 transition={content.exit}
               >
                 {running ? <MediaPauseIcon size={18} /> : <MediaPlayIcon size={18} />}
@@ -235,9 +235,9 @@ function MinutesInput(props: { initial: number; tint: string; onDone: (minutes: 
   return (
     <motion.form
       className="absolute top-0 right-0 flex items-center gap-1.5"
-      initial={{ opacity: 0, filter: "blur(4px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-      exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: content.enter }}
+      exit={{ opacity: 0, transition: content.exit }}
       onSubmit={(e) => {
         e.preventDefault();
         if (valid) props.onDone(minutes);

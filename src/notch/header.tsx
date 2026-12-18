@@ -17,9 +17,9 @@ export function HeaderActions({ children }: { children: ReactNode }) {
   return createPortal(
     <motion.div
       className="flex items-center justify-end gap-1"
-      initial={{ opacity: 0, filter: "blur(4px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-      exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: content.enter }}
+      exit={{ opacity: 0, transition: content.exit }}
     >
       {children}
     </motion.div>,

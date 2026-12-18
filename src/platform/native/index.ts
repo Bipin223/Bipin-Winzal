@@ -142,9 +142,14 @@ export function setNotchHeight(height: number) {
   if (isNative) void invoke("set_notch_height", { height });
 }
 
-/** WebView2 memory target: low while the notch sits closed, normal otherwise. */
-export function setMemoryLow(low: boolean) {
-  if (isNative) void invoke("memory_low", { low });
+/**
+ * WebView2 memory target: low while the notch sits closed, normal otherwise.
+ * `trim` controls whether the renderer is paged out too; omit it to only change
+ * the target level. A live pill keeps the renderer resident (`trim: false`).
+ */
+export function setMemoryLow(low: boolean, trim?: boolean) {
+  if (!isNative) return;
+  void invoke("memory_low", trim === undefined ? { low } : { low, trim });
 }
 
 /** Keep the notch shown for a visible notification even in fullscreen. */

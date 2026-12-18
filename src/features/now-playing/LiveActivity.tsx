@@ -59,9 +59,9 @@ export function LiveActivity({ np }: { np: NowPlaying }) {
   return (
     <motion.div
       className="absolute inset-0 flex items-center gap-2 px-[9px]"
-      initial={{ opacity: 0, filter: "blur(4px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-      exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.3, ease: [0.23, 1, 0.32, 1] } }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: content.enter }}
+      exit={{ opacity: 0, transition: { duration: 0.3, ease: [0.23, 1, 0.32, 1] } }}
     >
       {appearance.lyricsVisualizer && (
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
@@ -108,9 +108,9 @@ export function LiveActivity({ np }: { np: NowPlaying }) {
               key={appearance.lyricsInPill && status === "instrumental" ? "instrumental" : np.title || "music"}
               data-fade-text
               className="max-w-full whitespace-nowrap text-[11px] leading-[15px] font-semibold text-label"
-              initial={{ opacity: 0, transform: "translateY(3px)", filter: "blur(3px)" }}
-              animate={{ opacity: 1, transform: "translateY(0px)", filter: "blur(0px)", transition: content.enter }}
-              exit={{ opacity: 0, transform: "translateY(-3px)", filter: "blur(3px)", transition: content.exit }}
+              initial={{ opacity: 0, transform: "translateY(3px)" }}
+              animate={{ opacity: 1, transform: "translateY(0px)", transition: content.enter }}
+              exit={{ opacity: 0, transform: "translateY(-3px)", transition: content.exit }}
               title={np.title}
             >
               {appearance.lyricsInPill && status === "instrumental" ? t("Instrumental") : np.title || t("Music")}
@@ -161,11 +161,13 @@ function FadeBox({ children, fade = true }: { children: ReactNode; fade?: boolea
       resize.disconnect();
       mutation.disconnect();
     };
-  });
+    // The observers already cover children, fonts and size changes; rebuilding
+    // them on every lyric render was pure churn.
+  }, []);
   return (
     <div
       ref={box}
-      className="relative flex h-full min-w-0 flex-1 items-center justify-center overflow-x-hidden overflow-y-visible py-[3px] -my-[3px]"
+      className="relative flex h-full min-w-0 flex-1 items-center justify-center overflow-x-clip overflow-y-visible py-[3px] -my-[3px]"
       style={
         fade && over
           ? {
@@ -205,7 +207,7 @@ export function LyricSwap(props: LyricLineProps) {
   const isApple = props.animation === "apple";
   const apple = isApple || props.animation === "swipe";
   const exit = isApple
-    ? { opacity: 0, y: -12, scale: 0.93, filter: "blur(2.2px)", transition: { duration: 0.24, ease: [0.4, 0, 0.2, 1] as const } }
+    ? { opacity: 0, y: -12, scale: 0.93, transition: { duration: 0.24, ease: [0.4, 0, 0.2, 1] as const } }
     : apple
       ? { opacity: 0, y: -8, scale: 0.97, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] as const } }
       : { opacity: 0, y: -2, transition: { duration: 0.1, ease: [0.4, 0, 1, 1] as const } };
@@ -217,14 +219,14 @@ export function LyricSwap(props: LyricLineProps) {
           className="absolute inset-0 z-10 flex min-w-0 flex-col items-center justify-center"
           initial={
             isApple
-              ? { opacity: 0, y: 12, scale: 0.95, filter: "blur(1.4px)" }
+              ? { opacity: 0, y: 12, scale: 0.95 }
               : apple
                 ? { opacity: 0, y: 10, scale: 0.94 }
                 : { opacity: 0.92, y: 2 }
           }
           animate={
             isApple
-              ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: springs.lyrics }
+              ? { opacity: 1, y: 0, scale: 1, transition: springs.lyrics }
               : apple
                 ? { opacity: 1, y: 0, scale: 1, transition: springs.lyrics }
                 : { opacity: 1, y: 0, transition: { duration: 0.1, ease: [0.23, 1, 0.32, 1] as const } }
@@ -296,8 +298,8 @@ function LyricLine({
                     className="inline-block"
                     // The first word gets a visible (but tiny) delay too, so it
                     // animates like the rest while still landing on the stamp.
-                    initial={{ opacity: 0.15, y: 5, scale: 0.92, filter: "blur(5px)" }}
-                    animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                    initial={{ opacity: 0.15, y: 5, scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ ...springs.lyricWord, delay: wordDelays[i] + (i === 0 ? 0.02 : 0) }}
                     style={{ transformOrigin: "50% 90%", transformPerspective: 600 }}
                   >
@@ -334,7 +336,6 @@ function LyricLine({
               fontSize: `${nextSize}px`,
               fontWeight: Math.max(100, weight - 100),
               lineHeight: `${Math.max(12, size + 1)}px`,
-              filter: animation === "apple" ? "blur(0.65px)" : undefined,
               opacity: animation === "apple" ? 0.55 : undefined,
             }}
           >
@@ -431,9 +432,9 @@ function LiveArtwork({ artwork: src }: { artwork: string | null }) {
         <motion.div
           key={artwork ?? "placeholder"}
           className="absolute inset-0 flex items-center justify-center"
-          initial={{ opacity: 0, transform: "scale(0.94)", filter: "blur(3px)" }}
-          animate={{ opacity: 1, transform: "scale(1)", filter: "blur(0px)", transition: artworkSwap.enter }}
-          exit={{ opacity: 0, filter: "blur(2px)", transition: artworkSwap.exit }}
+          initial={{ opacity: 0, transform: "scale(0.94)" }}
+          animate={{ opacity: 1, transform: "scale(1)", transition: artworkSwap.enter }}
+          exit={{ opacity: 0, transition: artworkSwap.exit }}
         >
           {artwork ? (
             <img src={artwork} alt="" draggable={false} className="size-5 rounded-[5px] object-cover" />

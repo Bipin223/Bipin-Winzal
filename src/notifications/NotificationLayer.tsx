@@ -103,7 +103,7 @@ function IslandNotification({ item }: { item: AppNotification }) {
           material === "liquid"
             ? "liquid-glass"
             : material === "glass"
-              ? "border border-separator bg-notch shadow-[0_12px_30px_-14px_rgb(0_0_0/0.55)] backdrop-blur-2xl"
+              ? "border border-separator bg-notch shadow-[0_12px_30px_-14px_rgb(0_0_0/0.55)]"
               : "border border-separator bg-elevated shadow-[0_12px_30px_-14px_rgb(0_0_0/0.55)]"
         }`}
         style={{ minHeight }}

@@ -467,28 +467,33 @@ export function Notch() {
     setNotchHeight(OPEN_WINDOW_HEIGHT);
   }, []);
 
-  // After a minute closed, let WebView2 lower its memory target; the first
-  // hover/peek restores normal before the notch opens, so paging stays hidden.
-  // Do not trim the working set while the panel is open: paging out live
-  // compositor pages was the only source of periodic hitches.
+  // After a minute closed, page out the WebView2 shell, utilities and the main
+  // process. While a live pill animates the renderer keeps its normal target
+  // and stays fully resident; only the idle pill pages the renderer out too.
   useEffect(() => {
-    if (status !== "closed" || gamingLive) {
+    if (status !== "closed") {
       setMemoryLow(false);
       return;
     }
     let repeat: number | undefined;
+    const trim = () => {
+      // Live pill: target NORMAL and trim only the shell/utilities, never the
+      // renderer. Idle pill: LOW target and include the renderer.
+      if (pillLive) setMemoryLow(false, false);
+      else setMemoryLow(true, true);
+    };
     const id = window.setTimeout(() => {
-      setMemoryLow(true);
+      trim();
       // A long-running closed notch should return to the low floor even after
       // small background touches; doing this while closed keeps it invisible.
-      repeat = window.setInterval(() => setMemoryLow(true), MEMORY_LOW_REPEAT_MS);
+      repeat = window.setInterval(trim, MEMORY_LOW_REPEAT_MS);
     }, MEMORY_LOW_AFTER_MS);
     return () => {
       window.clearTimeout(id);
       if (repeat !== undefined) window.clearInterval(repeat);
       setMemoryLow(false);
     };
-  }, [status, gamingLive]);
+  }, [status, pillLive]);
 
   // 1–9 switches tools while open and not typing.
   useEffect(() => {
@@ -863,9 +868,9 @@ function Header({ title, onDragStart, onSilent }: { title: string; onDragStart: 
           <motion.h2
             key={title}
             className="truncate text-title"
-            initial={{ opacity: 0, filter: "blur(4px)" }}
-            animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-            exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: content.enter }}
+            exit={{ opacity: 0, transition: content.exit }}
           >
             {title}
           </motion.h2>
@@ -1108,14 +1113,18 @@ function useNativeBridge(
     const el = hitRef.current;
     if (!isNative || !el) return;
 
-    // The shape's size is animated by a spring → ResizeObserver fires every frame.
-    // Notifications are separate fixed cards; their union keeps them clickable.
+    // The shape's size is animated by a spring, so ResizeObserver fires every
+    // frame. Measure in the observer callback (layout is clean there) and only
+    // serialise the IPC in a rAF; measuring inside the rAF forced a style/layout
+    // recalculation on the same frame as the hover animation.
     let frame = 0;
     let cardFrame = 0;
     let cardTimer = 0;
     let cardTimerLate = 0;
     const cards = new Set<HTMLElement>();
-    const report = () => {
+    let cached: { x: number; y: number; w: number; h: number; vw: number; vh: number } | null = null;
+    let lastSent = "";
+    const measure = () => {
       const r = el.getBoundingClientRect();
       let left = r.left;
       let top = r.top;
@@ -1143,25 +1152,34 @@ function useNativeBridge(
         right = r.right;
         bottom = r.bottom;
       }
-      setHitRect({
+      cached = {
         x: left,
         y: top,
         w: right - left,
         h: bottom - top,
         vw: document.documentElement.clientWidth || window.innerWidth,
         vh: document.documentElement.clientHeight || window.innerHeight,
-      });
+      };
     };
-    // Several observers can fire in one frame; send one hit rect per frame.
-    const schedule = () => {
+    const send = () => {
+      frame = 0;
+      if (!cached) return;
+      // The poll only needs pixel-level accuracy; skip sub-pixel tail updates.
+      const key = `${cached.x.toFixed(1)},${cached.y.toFixed(1)},${cached.w.toFixed(1)},${cached.h.toFixed(1)},${cached.vw},${cached.vh}`;
+      if (key === lastSent) return;
+      lastSent = key;
+      setHitRect(cached);
+    };
+    const scheduleSend = () => {
       if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        report();
-      });
+      frame = window.requestAnimationFrame(send);
     };
-    scheduleRef.current = schedule;
-    const ro = new ResizeObserver(schedule);
+    const refresh = () => {
+      measure();
+      scheduleSend();
+    };
+    scheduleRef.current = refresh;
+    const ro = new ResizeObserver(refresh);
     ro.observe(el);
     const refreshCards = () => {
       const next = new Set(
@@ -1173,7 +1191,7 @@ function useNativeBridge(
       for (const card of next) if (!cards.has(card)) ro.observe(card);
       cards.clear();
       next.forEach((card) => cards.add(card));
-      schedule();
+      refresh();
     };
     // The store changes before React commits. Check immediately, after the
     // commit frame, and once the exit spring has removed a dismissed card.
@@ -1208,10 +1226,10 @@ function useNativeBridge(
     });
     overlayObserver.observe(document.body, { childList: true, subtree: true });
     refreshCards();
-    report();
+    refresh();
     // A display/DPI change can alter the CSS viewport without resizing the hit
     // zone, so report that too.
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", refresh);
 
     const offHover = onNativeHover((inside) => (inside ? onEnter() : onLeave()));
     // Text field focused → hold (clickable, no collapse) until focus leaves.
@@ -1235,7 +1253,7 @@ function useNativeBridge(
       unsubscribeTimer();
       overlayObserver.disconnect();
       ro.disconnect();
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", refresh);
       offHover();
       el.removeEventListener("focusin", onFocusIn);
       el.removeEventListener("focusout", onFocusOut);
@@ -1260,7 +1278,7 @@ function isTextField(el: EventTarget | null): boolean {
 }
 
 /**
- * L4 entrance (fade + slide + blur, no scale) mounted the moment the notch
+ * L4 entrance (fade + slide, no scale) mounted the moment the notch
  * opens, so the growing shape is never a blank black card. On close it stays
  * mounted and is clipped down by the shrinking body; only in the last stretch
  * does it crossfade to the pill, where the clock or live activity is already
@@ -1295,15 +1313,22 @@ function OpenPanel({
     if (status !== "open" && (value - closedH) / span < 0.2) setVisible(false);
   });
 
+  // Fade + a tiny slide driven directly by the shape's spring height. No blur
+  // filter: filtering the whole panel every frame was the iGPU cost. The panel
+  // is mounted before paint on open, so the growing body is never an empty card,
+  // and it fades out with the shrinking body instead of vanishing early.
+  const fadeStart = closedH + span * 0.34;
+  const fadeEnd = closedH + span * 0.78;
+  const opacity = useTransform(h, [fadeStart, fadeEnd], [0, 1]);
+  const y = useTransform(h, [fadeStart, fadeEnd], [-4, 0]);
+
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
           className="absolute top-0 left-1/2 flex flex-col"
-          style={{ width, height, marginLeft: -width / 2 }}
-          initial={{ opacity: 0, transform: "translateY(-6px)", filter: "blur(6px)" }}
-          animate={{ opacity: 1, transform: "translateY(0px)", filter: "blur(0px)", transition: content.enter }}
-          exit={{ opacity: 0, transform: "translateY(-4px)", filter: "blur(4px)", transition: content.exit }}
+          style={{ width, height, marginLeft: -width / 2, opacity, y }}
+          initial={false}
         >
           {children}
         </motion.div>

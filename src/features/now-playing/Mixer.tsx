@@ -31,25 +31,32 @@ export interface MixerData {
   hold: (on: boolean) => void;
 }
 
-export function useMixer(): MixerData {
+export function useMixer(deferMs = 0): MixerData {
   const [apps, setApps] = useState<AppVolume[]>([]);
   const [system, setSystem] = useState<VolumeState | null>(null);
   const held = useRef(0);
 
   useEffect(() => {
     let alive = true;
+    let poll: number | undefined;
     const load = () => {
       if (held.current > 0) return;
       void mixer.list().then((list) => alive && held.current === 0 && setApps(list)).catch(() => {});
       void systemControls.volume().then((v) => alive && held.current === 0 && setSystem(v)).catch(() => {});
     };
-    load();
-    const id = setInterval(load, POLL_MS);
+    const start = () => {
+      load();
+      poll = window.setInterval(load, POLL_MS);
+    };
+    // The panel mounts on the hover-open frame; keep its IPC off that frame so
+    // the spring starts without a main-thread round trip.
+    const timer = deferMs > 0 ? window.setTimeout(start, deferMs) : (start(), undefined);
     return () => {
       alive = false;
-      clearInterval(id);
+      if (timer !== undefined) window.clearTimeout(timer);
+      if (poll !== undefined) window.clearInterval(poll);
     };
-  }, []);
+  }, [deferMs]);
 
   const unmute = (patch: { level?: number; muted?: boolean }) =>
     patch.level !== undefined && patch.level > 0 && patch.muted === undefined ? { ...patch, muted: false } : patch;
@@ -231,9 +238,9 @@ export function MixerList({ data, sync }: { data: MixerData; sync?: ReactNode })
   return (
     <motion.div
       className="flex min-h-0 flex-1 flex-col"
-      initial={{ opacity: 0, filter: "blur(4px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)", transition: { ...content.enter, delay: 0.06 } }}
-      exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: { ...content.enter, delay: 0.06 } }}
+      exit={{ opacity: 0, transition: content.exit }}
     >
       <div className="mx-0.5 mt-2 mb-1.5 h-px shrink-0 bg-separator" />
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 [scrollbar-width:none]">

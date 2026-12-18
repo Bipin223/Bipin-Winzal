@@ -50,7 +50,7 @@ export function DesktopMock() {
       </div>}
 
       {/* Dev panel */}
-      {!showcase && <div className="fixed right-4 bottom-16 z-10 flex gap-2 rounded-xl bg-black/60 p-2 text-xs text-white backdrop-blur">
+      {!showcase && <div className="fixed right-4 bottom-16 z-10 flex gap-2 rounded-xl bg-black/60 p-2 text-xs text-white">
         <DevButton onClick={media.toggle}>{np?.isPlaying ? "Pause" : "Play"}</DevButton>
         <DevButton onClick={media.next}>Next song</DevButton>
         <DevButton onClick={switchSource}>Switch source</DevButton>
@@ -62,7 +62,7 @@ export function DesktopMock() {
 
       {/* Fake taskbar */}
       <div
-        className="fixed inset-x-0 bottom-0 h-12 backdrop-blur-xl"
+        className="fixed inset-x-0 bottom-0 h-12"
         style={{ background: light ? "rgb(243 243 243 / 0.8)" : "rgb(28 28 28 / 0.8)" }}
       >
         {showcase && <WindowsLogo />}

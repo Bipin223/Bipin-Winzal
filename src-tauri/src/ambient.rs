@@ -1086,7 +1086,7 @@ const ALLOWED_URIS: &[&str] = &[
     "ms-settings:batterysaver",
     "ms-settings:nightlight",
     "https://github.com/Bipin223",
-    "https://github.com/Bipin223/WinZal",
+    "https://github.com/Bipin223/Bipin-Winzal",
     "https://bipin-rijal.vercel.app",
 ];
 

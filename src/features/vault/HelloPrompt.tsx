@@ -39,9 +39,9 @@ export function HelloPrompt(props: { onUnlocked: () => Promise<void>; onCancel: 
   return (
     <motion.div
       className={`flex h-full flex-col items-center justify-center text-center ${props.compact ? "gap-2 py-3" : "gap-2.5 pb-2"}`}
-      initial={{ opacity: 0, filter: "blur(4px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-      exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: content.enter }}
+      exit={{ opacity: 0, transition: content.exit }}
     >
       {!props.compact && (
         <div className={`flex size-10 items-center justify-center rounded-full bg-fill-2 ${waiting ? "animate-pulse text-label" : "text-label-2"}`}>

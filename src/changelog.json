@@ -1,5 +1,23 @@
 [
   {
+    "version": "3.1.1",
+    "date": "2026-12-17",
+    "items": [
+      {
+        "en": "Lyrics in the notch no longer flash a thin scrollbar beside the line when the lyric changes; the line flow stays the same and smooth"
+      },
+      {
+        "en": "Removed costly backdrop and full-panel blur passes from the notch, flyouts and vault, using the fade instead so opening and closing stays smooth on integrated graphics"
+      },
+      {
+        "en": "Vault opens smoothly again after unlocking, with a shorter row entrance stagger"
+      },
+      {
+        "en": "Updates now come from the new Bipin-Winzal repository"
+      }
+    ]
+  },
+  {
     "version": "3.0.0",
     "date": "2026-12-17",
     "items": [

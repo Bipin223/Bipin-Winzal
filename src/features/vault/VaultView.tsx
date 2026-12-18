@@ -76,9 +76,9 @@ export function VaultView() {
         <motion.div
           key="hidden"
           className="h-full"
-          initial={{ opacity: 0, filter: "blur(4px)" }}
-          animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-          exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: content.enter }}
+          exit={{ opacity: 0, transition: content.exit }}
         >
           <Empty
             icon={EyeSlash}
@@ -91,9 +91,9 @@ export function VaultView() {
         <motion.div
           key="vault"
           className="h-full"
-          initial={{ opacity: 0, filter: "blur(4px)" }}
-          animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-          exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: content.enter }}
+          exit={{ opacity: 0, transition: content.exit }}
         >
           <VaultContent />
         </motion.div>
@@ -353,9 +353,9 @@ function VaultContent() {
         <motion.div
           key={key}
           className="flex min-h-0 flex-1 flex-col"
-          initial={{ opacity: 0, filter: "blur(4px)" }}
-          animate={{ opacity: 1, filter: "blur(0px)", transition: content.enter }}
-          exit={{ opacity: 0, filter: "blur(4px)", transition: content.exit }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: content.enter }}
+          exit={{ opacity: 0, transition: content.exit }}
         >
           {body}
         </motion.div>
@@ -541,7 +541,7 @@ function Row(props: { index: number; children: ReactNode; onClick?: () => void; 
       aria-label={props.label}
       onClick={props.onClick}
       initial={{ opacity: 0, transform: "translateY(4px)" }}
-      animate={{ opacity: 1, transform: "translateY(0px)", transition: { ...content.enter, delay: 0.05 + props.index * 0.035 } }}
+      animate={{ opacity: 1, transform: "translateY(0px)", transition: { ...content.enter, delay: 0.04 + Math.min(props.index, 6) * 0.025 } }}
       className={`group flex h-11 items-center gap-2.5 rounded-[10px] px-2 hover:bg-fill-1 ${props.onClick ? "pressable cursor-pointer" : ""}`}
     >
       {props.children}
