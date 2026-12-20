@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef, type RefObject } from "react";
 import { AnimatePresence, motion, useTransform } from "motion/react";
 import { springs } from "../design/motion";
 import { useNowPlaying } from "../platform/media";
@@ -44,7 +44,7 @@ export function useLiveActivity(): { id: string | null } {
  * sides (LiveEdge) follow the shape's edges by transform as it opens, closes or peeks.
  * Pinned to the edges by layout instead, they crept in pixel steps (issue #3).
  */
-export function LiveSlot({ id, recording = false, extra = 0, callExtra = 0, widthExtra = 0, height, systemWidth, restWidth }: { id: string | null; recording?: boolean; extra?: number; callExtra?: number; widthExtra?: number; height?: number; systemWidth?: number; restWidth?: number }) {
+export function LiveSlot({ id, recording = false, extra = 0, callExtra = 0, widthExtra = 0, height, systemWidth, restWidth, callClock = false, callClockRef }: { id: string | null; recording?: boolean; extra?: number; callExtra?: number; widthExtra?: number; height?: number; systemWidth?: number; restWidth?: number; callClock?: boolean; callClockRef?: RefObject<HTMLSpanElement | null> }) {
   const np = useNowPlaying();
   const call = useDiscordCall();
   // Keep the last size while an activity fades out (id is null when the notch opens).
@@ -84,7 +84,7 @@ export function LiveSlot({ id, recording = false, extra = 0, callExtra = 0, widt
           {id === "system" && <LiveGaming key="system" />}
           {id === "timer" && <LiveTimer key="timer" />}
           {id === "discord" && call && (
-            <LiveDiscord key="discord" call={call} />
+            <LiveDiscord key="discord" call={call} showClock={callClock} clockRef={callClockRef} />
           )}
           {id === "media" && np && <LiveActivity key="media" np={np} />}
         </AnimatePresence>

@@ -1,5 +1,17 @@
 [
   {
+    "version": "3.1.3",
+    "date": "2026-12-20",
+    "items": [
+      {
+        "en": "During a Discord call, the closed pill now keeps the device time centered in the call capsule, with the battery capsule beside it when the battery option is on"
+      },
+      {
+        "en": "The green microphone privacy dot now sits at the right end of the closed call pill instead of the middle"
+      }
+    ]
+  },
+  {
     "version": "3.1.2",
     "date": "2026-12-20",
     "items": [

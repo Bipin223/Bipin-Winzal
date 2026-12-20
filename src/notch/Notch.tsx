@@ -6,7 +6,7 @@ import { content, springs } from "../design/motion";
 import { useNowPlaying } from "../platform/media";
 import { uiFontFamily } from "../ui/font";
 import { isNative, keyboardFocus, onNativeBlur, onNativeHover, onShortcut, onSilentExit, onTrayOpen, screenLuminance, setHitRect, setMemoryLow, setNotchHeight, setSilent } from "../platform/native";
-import { PrivacyDots } from "../features/privacy/PrivacyDots";
+import { PrivacyDots, useTalkDotVisible } from "../features/privacy/PrivacyDots";
 import { FOCUS_CLICKS, focusMode, setFocusMode } from "./focus";
 import { silentMode, setSilentMode } from "./silent";
 import { useFpsHelper, useGamingLive } from "../features/system/gaming";
@@ -85,7 +85,9 @@ export function Notch() {
   const measuredGamingWidth = gamingMeasured.use();
   const [measuredClockWidth, setMeasuredClockWidth] = useState(0);
   const [callTitleWidth, setCallTitleWidth] = useState(0);
+  const [callClockWidth, setCallClockWidth] = useState(0);
   const clockRow = useRef<HTMLDivElement>(null);
+  const callClockRow = useRef<HTMLSpanElement>(null);
   const { tools: toolSettings, display: displaySettings, appearance, gaming } = settings.use();
   const [backdropLum, setBackdropLum] = useState(0.5);
   const liquidDynamic = appearance.material === "liquid" && appearance.liquidDynamic;
@@ -235,6 +237,13 @@ export function Notch() {
     prevLive.current = pillLive;
   });
   const clockPill = !alertView && clockWeather && !pillLive;
+  // During a Discord call the closed pill keeps the device time and battery,
+  // following the closed-clock settings, in the middle of the call row.
+  const showCallClock = !alertView && !idleLine && clockWeather && pillLive === "discord" && status !== "open";
+  // The closed call pill renders the green privacy dot at its own right end.
+  const callPillLive = pillLive === "discord" && status !== "open" && !alertView && !idleLine;
+  const talkDotVisible = useTalkDotVisible();
+  const showCallDot = callPillLive && talkDotVisible;
   // Measure the real clock row in the parent so date/day/weather toggles and
   // face changes resize the pill immediately, without a store subscription race.
   useLayoutEffect(() => {
@@ -260,6 +269,21 @@ export function Notch() {
     // the observer covers them, and these keys cover a battery that appears or
     // disappears (no battery, or the toggle) before the node exists.
   }, [clockWeather, clockPill, alertView, idleLine, status, appearance.clockShowBattery, appearance.clockShowPeriod, appearance.clockShowDate, appearance.clockShowDay, appearance.clockShowWeather, appearance.clockClosedSize, clockBattery?.present, clockBattery?.percent]);
+  // The call pill's clock segment: measured from the real row inside the live
+  // pill so a wider face or the battery capsule never clips.
+  useLayoutEffect(() => {
+    if (!showCallClock) {
+      setCallClockWidth(0);
+      return;
+    }
+    const el = callClockRow.current;
+    if (!el) return;
+    const report = () => setCallClockWidth(Math.ceil(el.getBoundingClientRect().width));
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    report();
+    return () => ro.disconnect();
+  }, [showCallClock, appearance.clockClosedSize, appearance.clockStyle, appearance.clockClosedWeight, appearance.clockShowBattery, appearance.clockShowPeriod, clockBattery?.present, clockBattery?.percent, clockBattery?.charging, clockBattery?.plugged]);
   // Screen recording gets its own chip at the right end of the closed pill.
   const { recording, since } = useRecording();
   const showRecording = recording && !idleLine && status !== "open" && !alertView;
@@ -327,10 +351,15 @@ export function Notch() {
   // Call + playing media: the Discord pill shows the title between the server
   // icon and the mute/equalizer. Only the part that exceeds the base middle
   // opening adds width, so short titles keep the pill compact.
+  // The centered title / clock shares the base middle opening; the right-hand
+  // privacy dot takes 12 px of it. Only content wider than that grows the pill.
+  const callMiddleBudget = 205 + extraWidth - (showCallDot ? 12 : 0);
   const callTitleExtra =
-    pillLive === "discord" && np?.isPlaying && callTitleWidth > 0
-      ? Math.min(360, Math.max(0, callTitleWidth - 205 - extraWidth))
+    !showCallClock && pillLive === "discord" && np?.isPlaying && callTitleWidth > 0
+      ? Math.min(360, Math.max(0, callTitleWidth - callMiddleBudget))
       : 0;
+  const callClockExtra =
+    showCallClock && callClockWidth > 0 ? Math.min(360, Math.max(0, callClockWidth - callMiddleBudget)) : 0;
 
   // The row is measured from the real clock face. The shape is exactly that
   // text plus 24 px (12 px per side) and optional Extra width; toggling date,
@@ -347,7 +376,7 @@ export function Notch() {
   const restingWidth =
     clockPill && status !== "open"
       ? clockShapeWidth
-      : finalShape.w + (showRecording ? RECORDING_EXTRA : 0) + lyricsExtra + callTitleExtra;
+      : finalShape.w + (showRecording ? RECORDING_EXTRA : 0) + lyricsExtra + callTitleExtra + callClockExtra;
   const displayShape = alertView
     ? { ...finalShape, w: CAPSULE_PILL_W, h: 30, r: 15, ear: 0 }
     : { ...finalShape, w: restingWidth };
@@ -378,7 +407,7 @@ export function Notch() {
     appearance.material === "liquid" && appearance.liquidDynamic
       ? Math.max(0, 1 - Math.min(100, appearance.liquidIntensity) / 45) * 0.3
       : 0;
-  const transition = useTransitionFor(status, displayShape, lyricTarget > 0 || callTitleExtra > 0, liveEnded);
+  const transition = useTransitionFor(status, displayShape, lyricTarget > 0 || callTitleExtra > 0 || callClockExtra > 0, liveEnded);
 
   // Click outside closes (in the browser the fake desktop, in Tauri the window blur).
   const hitRef = useRef<HTMLDivElement>(null);
@@ -565,7 +594,7 @@ export function Notch() {
           scrimLight={surfaceLight}
         >
           <LiveRightInset.Provider value={rightInset}>
-            <LiveSlot id={status === "open" ? null : pillLive} recording={showRecording} extra={lyricsExtra} callExtra={callTitleExtra} widthExtra={lyricsPill ? 0 : appearance.islandWidth} height={lyricsPill ? appearance.lyricsPillHeight : appearance.islandHeight} systemWidth={systemWidth} restWidth={displayShape.w} />
+            <LiveSlot id={status === "open" ? null : pillLive} recording={showRecording} extra={lyricsExtra} callExtra={callTitleExtra + callClockExtra} widthExtra={lyricsPill ? 0 : appearance.islandWidth} height={lyricsPill ? appearance.lyricsPillHeight : appearance.islandHeight} systemWidth={systemWidth} restWidth={displayShape.w} callClock={showCallClock} callClockRef={callClockRow} />
           </LiveRightInset.Provider>
           {!alertView && clockWeather && !idleLine && (
             <ClosedClock
@@ -582,6 +611,7 @@ export function Notch() {
           {!idleLine && !alertView && (
             <PrivacyDots
               hideScreen={showRecording || (status === "open" && tab.id === "recording")}
+              hideTalk={callPillLive}
             />
           )}
           <AnimatePresence>
