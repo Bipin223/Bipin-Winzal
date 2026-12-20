@@ -1043,21 +1043,20 @@ function useTransitionFor(status: NotchStatus, shape: NotchGeometry, smooth = fa
 }
 
 /**
- * Quick drop: drag files over the notch and it opens on the Converter. A
- * cancelled drag closes it again if it only opened for that.
+ * Quick drop: drag files over the notch and it opens the Shelf, unless the
+ * Converter is already the open tool. A cancelled drag closes it again if it
+ * only opened for that.
  */
 /**
- * Tabs that actually consume a dropped file. Only the Converter reads
- * `drop.dropped`; the others merely draw a "release to drop" hint, so jumping
- * the notch to the Converter is right for all of them. Coming from Media was
- * the bug: Now Playing was listed here but never handled the paths, so a drop
- * during music changed nothing.
+ * Tabs that handle a dropped file themselves. Everything else hands the drop
+ * to the Shelf: the default tab must not jump into the Converter, while a drop
+ * made directly on the Converter still converts immediately.
  */
-const ACCEPTS_DROP = new Set(["convert"]);
+const ACCEPTS_DROP = new Set(["shelf", "convert"]);
 
 /**
- * Put something on the notch: any open tab stays put if it accepts drops,
- * otherwise the notch opens on the Converter.
+ * Put something on the notch: an open tool that handles drops stays put,
+ * otherwise the notch opens the Shelf.
  */
 function useQuickDrop(status: NotchStatus, open: () => void, dismiss: () => void) {
   const openedByDrag = useRef(false);
@@ -1077,10 +1076,10 @@ function useQuickDrop(status: NotchStatus, open: () => void, dismiss: () => void
             open();
           }
           const current = nav.get().tabId;
-          // Files always land in the Converter. Text and other drops keep their
-          // own tools: a tab that takes drops is never jumped away from.
+          // Dropped files land in the Shelf by default. Only the Converter,
+          // when already open, takes the drop directly instead of redirecting.
           if (!ACCEPTS_DROP.has(current)) {
-            navigate("convert");
+            navigate("shelf");
           }
         } else if (!dragging && holding.current) {
           // Drag over: dropped → stay open, cancelled → close again.

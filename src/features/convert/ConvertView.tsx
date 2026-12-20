@@ -147,8 +147,8 @@ function FilesPanel() {
     setTimeout(() => setNothing(false), 1600);
   });
 
-  // Take files as soon as they land on the notch (even if it was closed) or
-  // when another tool (Shelf) hands a selection over.
+  // Take files dropped while the Converter is the open tool, or handed over
+  // from the Shelf.
   const dropped = drop.use().dropped;
   const handedOver = convertRequest.use();
   const load = (paths: string[]) => {

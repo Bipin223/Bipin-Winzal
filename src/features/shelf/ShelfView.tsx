@@ -4,14 +4,14 @@ import { ArrowsLeftRight, ClipboardText, Copy, File, FileAudio, FileText, FileVi
 import { fade, springs } from "../../design/motion";
 import { createStore } from "../../lib/store";
 import { formatBytes } from "../../lib/format";
-import { beginDragOut, drop, endDragOut, pasteFiles, takeDroppedText } from "../../platform/drop";
+import { beginDragOut, drop, endDragOut, pasteFiles, takeDropped, takeDroppedText } from "../../platform/drop";
 import { startDrag } from "../../platform/dragOut";
 import { HeaderActions, HeaderButton } from "../../notch/header";
 import { MAX_SIZE, requestSize } from "../../notch/size";
 import { findTab } from "../../notch/tabs";
 import { navigate } from "../../notch/nav";
 import { convertRequest } from "../convert/request";
-import { copyFiles, filePreview, filePreviewLarge, fileText, openFile, revealFile, type DroppedFile, type FileKind } from "../../platform/services";
+import { copyFiles, filePreview, filePreviewLarge, fileText, openFile, probeFiles, revealFile, type DroppedFile, type FileKind } from "../../platform/services";
 import { askAI } from "../ask/handoff";
 import { AskAIPill, CardActionCapsule, CardCapsuleButton, CardExpandButton, CopyCheck } from "../../ui/CardActions";
 import { ImagePreviewPane, type LoadedImagePreview } from "../../ui/ImagePreview";
@@ -22,8 +22,8 @@ import { t } from "../../i18n";
  * show them in Explorer or paste them elsewhere with Ctrl+V.
  * Only references are stored; the files stay where they are.
  *
- * Files come in via drag and drop or Ctrl+V (screenshots too). Anything dropped on
- * the closed notch lands in the last used file tool.
+ * Files come in via drag and drop or Ctrl+V (screenshots too). Dropped files
+ * land here by default; the Converter only takes them when it is already open.
  */
 interface ShelfItem extends DroppedFile {
   addedAt: number;
@@ -42,13 +42,29 @@ const kindIcon: Record<FileKind, Icon> = { image: ImageSquare, audio: FileAudio,
 
 export function ShelfView() {
   const items = shelf.use();
-  const { dragging } = drop.use();
+  const { dragging, dropped } = drop.use();
   const [copied, setCopied] = useState<string | null>(null);
   const [preview, setPreview] = useState<(LoadedImagePreview & { path: string }) | null>(null);
-  // Pasted images go to the Converter; the Shelf keeps text drops only.
 
-  // Files dropped on the notch belong to the Converter now; the Shelf no longer
-  // claims them, so the two never race for the same drop.
+  // Files dropped on the notch land here by default. Probe them off the drop
+  // path so the notch spring never waits for disk metadata.
+  useEffect(() => {
+    const paths = takeDropped();
+    if (!paths?.length) return;
+    void probeFiles(paths)
+      .then(({ files }) => {
+        if (files.length === 0) return;
+        const now = Date.now();
+        shelf.set((list) => {
+          const known = new Set(list.map((item) => item.path));
+          const incoming = files
+            .filter((file) => !known.has(file.path))
+            .map((file, index) => ({ ...file, addedAt: now - index }));
+          return incoming.length ? [...incoming, ...list].slice(0, MAX_ITEMS) : list;
+        });
+      })
+      .catch(() => {});
+  }, [dropped]);
 
   // Text dragged in from another app becomes a text snippet. It is kept in
   // memory only (no file is written) and can be copied back with one click.

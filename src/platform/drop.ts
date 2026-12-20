@@ -12,7 +12,7 @@ import { isNative } from "./native";
  * file names (for design work).
  *
  * `dragging` drives the notch (opens the Shelf), `dropped` holds the paths
- * the Shelf takes and then clears.
+ * the active tool takes and then clears.
  */
 export const drop = createStore<{ dragging: boolean; dropped: string[] | null; text: string | null }>({
   dragging: false,
@@ -47,8 +47,8 @@ export async function pasteFiles(): Promise<boolean> {
 }
 
 /**
- * Ctrl+V outside text fields → `pasteFiles`. The popped-in image belongs to the
- * Converter, so the caller decides where it lands; Shelf only claims text.
+ * Ctrl+V outside text fields → `pasteFiles`. The active tool claims the paths;
+ * the caller decides where they land.
  */
 export function usePasteFiles(onEmpty?: () => void) {
   useEffect(() => {
